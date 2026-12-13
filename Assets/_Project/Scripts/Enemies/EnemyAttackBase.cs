@@ -75,16 +75,16 @@ namespace RPG.Enemies
 
             float windup = Stats != null && Stats.Data != null ? Stats.Data.AttackWindupSeconds : 0f;
 
-            Color? originalColor = null;
+            _telegraphRestoreColor = null;
             if (telegraphRenderer != null && windup > 0f)
             {
-                originalColor = telegraphRenderer.color;
+                _telegraphRestoreColor = telegraphRenderer.color;
                 telegraphRenderer.color = telegraphColor;
             }
 
             if (windup > 0f) yield return new WaitForSeconds(windup);
 
-            if (originalColor.HasValue) telegraphRenderer.color = originalColor.Value;
+            RestoreTelegraph();
 
             // Aim is locked in at the START of the windup, so committing to an attack is a real
             // decision the enemy can be punished for - stepping aside actually works.
@@ -111,7 +111,19 @@ namespace RPG.Enemies
         public void CancelAttack()
         {
             StopAllCoroutines();
+            RestoreTelegraph();
             IsAttacking = false;
+        }
+
+        private Color? _telegraphRestoreColor;
+
+        private void RestoreTelegraph()
+        {
+            if (_telegraphRestoreColor.HasValue && telegraphRenderer != null)
+            {
+                telegraphRenderer.color = _telegraphRestoreColor.Value;
+            }
+            _telegraphRestoreColor = null;
         }
     }
 }

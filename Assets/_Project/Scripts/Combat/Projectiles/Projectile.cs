@@ -46,7 +46,7 @@ namespace RPG.Combat.Projectiles
         /// and crit result; impact details are filled in on hit.
         /// </summary>
         public void Launch(Vector2 origin, Vector2 direction, float maxRange, in DamageInfo payload,
-            int targetMask, int blockingMask, IDamageDealtListener listener)
+            int targetMask, int blockingMask, IDamageDealtListener listener, int extraPierce = 0)
         {
             transform.position = origin;
             _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
@@ -57,7 +57,7 @@ namespace RPG.Combat.Projectiles
             _remainingRange = Mathf.Max(0f, maxRange);
             _targetMask = targetMask;
             _blockingMask = blockingMask;
-            _pierceRemaining = maxPierceCount;
+            _pierceRemaining = maxPierceCount + Mathf.Max(0, extraPierce);
             _listener = listener;
             _active = true;
         }

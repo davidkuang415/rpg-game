@@ -36,6 +36,13 @@ namespace RPG.Player.Combat
 
         [SerializeField] private bool aimAssistEnabled = true;
 
+        [Header("Counter (after a perfect dodge)")]
+        [Tooltip("Extra enemies the counter arrow passes through.")]
+        [SerializeField, Min(0)] private int counterPierce = 3;
+
+        [Tooltip("Range multiplier for the counter arrow.")]
+        [SerializeField, Min(1f)] private float counterRangeMultiplier = 1.5f;
+
         [Header("Debug")]
         [SerializeField] private bool drawShotGizmo = true;
         [SerializeField, Min(0f)] private float gizmoDuration = 0.25f;
@@ -52,7 +59,7 @@ namespace RPG.Player.Combat
                 return;
             }
 
-            float range = AttackRange;
+            float range = AttackRange * (IsCounterAttack ? counterRangeMultiplier : 1f);
             Vector2 origin = (Vector2)transform.position + direction * muzzleOffset;
             Vector2 shotDirection = direction;
 
@@ -70,7 +77,7 @@ namespace RPG.Player.Combat
 
             Projectile arrow = pool.Get();
             arrow.Launch(origin, shotDirection, range, BuildDamage(origin, shotDirection),
-                targetLayers, blockingLayers, this);
+                targetLayers, blockingLayers, this, IsCounterAttack ? counterPierce : 0);
 
             if (drawShotGizmo)
             {
