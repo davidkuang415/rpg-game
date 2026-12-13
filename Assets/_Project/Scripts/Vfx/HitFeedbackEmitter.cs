@@ -33,6 +33,8 @@ namespace RPG.Vfx
 
         private Health _health;
 
+        public CombatFeedbackChannel Channel => feedback;
+
         private void Awake() => _health = GetComponent<Health>();
 
         private void OnEnable()
@@ -56,7 +58,9 @@ namespace RPG.Vfx
 
             if (result.WasDodged)
             {
-                if (showDodges && showDamageNumbers)
+                // Hits swallowed by dash invulnerability are announced by PerfectDodge
+                // ("PERFECT!") instead; a MISS under it would just be noise.
+                if (showDodges && showDamageNumbers && !_health.IsInvulnerable)
                 {
                     feedback.SpawnDamageNumber(center + numberOffset, 0f, false, dodged: true);
                 }

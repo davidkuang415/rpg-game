@@ -49,6 +49,9 @@ namespace RPG.Player
         public bool IsDashing => _motor != null && _motor.IsDashing;
         public bool IsReady => Time.time >= _readyAt && !IsDashing;
 
+        /// <summary>True while this dash's invulnerability frames are up.</summary>
+        public bool IsInvulnerable => _holdingInvulnerability;
+
         /// <summary>0 = ready, 1 = just used. For a cooldown ring on the button.</summary>
         public float CooldownFraction
         {
@@ -102,6 +105,9 @@ namespace RPG.Player
             Dashed?.Invoke(direction);
             return true;
         }
+
+        /// <summary>Makes the next dash available as soon as the current one ends.</summary>
+        public void ResetCooldown() => _readyAt = 0f;
 
         private void ReleaseInvulnerability()
         {

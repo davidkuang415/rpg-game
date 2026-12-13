@@ -78,6 +78,22 @@ namespace RPG.Vfx
             _text.color = _color;
         }
 
+        /// <summary>Shows a word instead of a number (e.g. "PERFECT!").</summary>
+        public void PlayText(Vector2 point, string text, Color color, float scaleMultiplier)
+        {
+            if (_text == null) _text = GetComponent<TextMesh>();
+            _text.text = text;
+            _color = color;
+            _targetScale = normalScale * Mathf.Max(0.1f, scaleMultiplier);
+            _origin = point;
+            _drift = new Vector3(0f, riseDistance, 0f);
+            _elapsed = 0f;
+            _playing = true;
+            transform.position = _origin;
+            transform.localScale = Vector3.one * (_targetScale * punchScale);
+            _text.color = _color;
+        }
+
         private void Update()
         {
             if (!_playing) return;

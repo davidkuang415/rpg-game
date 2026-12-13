@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using RPG.Core.Combat;
+using RPG.Enemies;
 using RPG.Items;
 
 namespace RPG.Player.Combat
@@ -20,6 +21,16 @@ namespace RPG.Player.Combat
         [Header("Sword")]
         [Tooltip("Overrides the class's arc width. 0 = use the class value (120 degrees).")]
         [SerializeField, Range(0f, 360f)] private float arcOverride;
+
+        [Header("Counter (after a perfect dodge)")]
+        [Tooltip("Arc of the counter cleave, in degrees.")]
+        [SerializeField, Range(0f, 360f)] private float counterArcDegrees = 240f;
+
+        [Tooltip("Range multiplier for the counter cleave.")]
+        [SerializeField, Min(1f)] private float counterRangeMultiplier = 1.35f;
+
+        [Tooltip("The counter interrupts any attack the enemies it hits are winding up.")]
+        [SerializeField] private bool counterStaggers = true;
 
         [Header("Debug")]
         [SerializeField] private bool drawSwingGizmo = true;
@@ -50,8 +61,8 @@ namespace RPG.Player.Combat
         protected override void PerformAttack(Vector2 direction)
         {
             Vector2 origin = transform.position;
-            float range = AttackRange;
-            float halfArc = ArcDegrees * 0.5f;
+            float range = AttackRange * (IsCounterAttack ? counterRangeMultiplier : 1f);
+            float halfArc = (IsCounterAttack ? Mathf.Max(ArcDegrees, counterArcDegrees) : ArcDegrees) * 0.5f;
 
             _hitThisSwing.Clear();
 
@@ -81,6 +92,12 @@ namespace RPG.Player.Combat
 
                 DamageResult result = damageable.TakeDamage(BuildDamage(hitPoint, direction));
                 OnDamageDealt(result);
+
+                if (IsCounterAttack && counterStaggers)
+                {
+                    var enemyAttack = candidate.GetComponentInParent<EnemyAttackBase>();
+                    if (enemyAttack != null) enemyAttack.CancelAttack();
+                }
                 hitCount++;
             }
 

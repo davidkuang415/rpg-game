@@ -47,6 +47,10 @@ namespace RPG.Player.Combat
         protected PlayerFacing Facing { get; private set; }
         protected Health OwnHealth { get; private set; }
         protected EquipmentManager Equipment { get; private set; }
+        protected PerfectDodge Dodge { get; private set; }
+
+        /// <summary>True while the attack being performed is a perfect-dodge counter.</summary>
+        protected bool IsCounterAttack { get; private set; }
 
         /// <summary>The equipped weapon's template, or null when fighting unarmed.</summary>
         protected WeaponDefinition EquippedWeapon => Equipment != null ? Equipment.EquippedWeapon : null;
@@ -85,6 +89,7 @@ namespace RPG.Player.Combat
             Facing = GetComponent<PlayerFacing>();
             OwnHealth = GetComponent<Health>();
             Equipment = GetComponent<EquipmentManager>();
+            Dodge = GetComponent<PerfectDodge>();
         }
 
         /// <summary>Runs the cooldown check, then hands off to the subclass.</summary>
@@ -97,7 +102,11 @@ namespace RPG.Player.Combat
             if (!_cooldown.TryConsume()) return false;
 
             Vector2 resolved = direction.sqrMagnitude > 0.0001f ? direction.normalized : Facing.Facing;
+
+            if (Dodge == null) Dodge = GetComponent<PerfectDodge>();
+            IsCounterAttack = Dodge != null && Dodge.TryConsumeCounter();
             PerformAttack(resolved);
+            IsCounterAttack = false;
             Attacked?.Invoke(resolved);
             return true;
         }
@@ -109,6 +118,15 @@ namespace RPG.Player.Combat
         protected DamageInfo BuildDamage(Vector2 hitPoint, Vector2 direction)
         {
             float amount = DamageCalculator.RollOutgoingDamage(Stats, damageMultiplier, out bool isCritical);
+
+            // A counter is always a crit, and hits harder than one.
+            if (IsCounterAttack)
+            {
+                if (!isCritical) amount *= Mathf.Max(1f, Stats.GetStat(StatType.CritDamage));
+                isCritical = true;
+                amount *= Dodge.CounterDamageMultiplier;
+            }
+
             float penetration = Stats.GetStat(StatType.DefensePenetration);
 
             return new DamageInfo(amount, isCritical, gameObject, hitPoint, direction, penetration);
@@ -124,5 +142,8 @@ namespace RPG.Player.Combat
         }
 
         protected void ResetCooldown() => _cooldown.Reset();
+
+        /// <summary>A perfect dodge readies the counter immediately, ignoring attack speed.</summary>
+        public void ReadyForCounter() => _cooldown.Reset();
     }
 }

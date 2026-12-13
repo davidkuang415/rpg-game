@@ -29,7 +29,7 @@ namespace RPG.Audio
         public enum Sound
         {
             Swing, Hit, Crit, Hurt, Dodge, Death, Dash, LevelUp, RoomClear,
-            StageComplete, StageFailed, Enrage, BossSpawn, Click
+            StageComplete, StageFailed, Enrage, BossSpawn, Click, PerfectDodge
         }
 
         [Serializable]
@@ -72,6 +72,7 @@ namespace RPG.Audio
         private GameObject _boundPlayer;
         private PlayerAttackBase[] _attacks;
         private PlayerDash _dash;
+        private PerfectDodge _perfectDodge;
         private PlayerLevel _level;
         private BossEnrage _boss;
 
@@ -174,6 +175,7 @@ namespace RPG.Audio
             _clips[Sound.Enrage] = ProceduralSfx.Enrage();
             _clips[Sound.BossSpawn] = ProceduralSfx.BossSpawn();
             _clips[Sound.Click] = ProceduralSfx.Click();
+            _clips[Sound.PerfectDodge] = ProceduralSfx.PerfectDodge();
 
             for (int i = 0; i < overrides.Count; i++)
             {
@@ -259,6 +261,9 @@ namespace RPG.Audio
             _dash = player.GetComponent<PlayerDash>();
             if (_dash != null) _dash.Dashed += OnPlayerDashed;
 
+            _perfectDodge = player.GetComponent<PerfectDodge>();
+            if (_perfectDodge != null) _perfectDodge.Triggered += OnPerfectDodge;
+
             _level = player.GetComponent<PlayerLevel>();
             if (_level != null) _level.LeveledUp += OnLeveledUp;
         }
@@ -280,6 +285,12 @@ namespace RPG.Audio
                 _dash = null;
             }
 
+            if (_perfectDodge != null)
+            {
+                _perfectDodge.Triggered -= OnPerfectDodge;
+                _perfectDodge = null;
+            }
+
             if (_level != null)
             {
                 _level.LeveledUp -= OnLeveledUp;
@@ -292,6 +303,7 @@ namespace RPG.Audio
         private void OnPlayerAttacked(Vector2 direction) => Play(Sound.Swing, 0.7f);
         private void OnPlayerDashed(Vector2 direction) => Play(Sound.Dash, 0.8f);
         private void OnLeveledUp(int previous, int next) => Play(Sound.LevelUp);
+        private void OnPerfectDodge(DamageInfo info) => Play(Sound.PerfectDodge, 1f);
 
         // ------------------------------------------------------------------ stage
 

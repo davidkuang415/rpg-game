@@ -61,6 +61,13 @@ namespace RPG.Vfx
             if (number != null) number.Play(point, amount, critical, dodged);
         }
 
+        public void SpawnText(Vector2 point, string text, Color color, float scaleMultiplier = 1f)
+        {
+            if (_numbers == null) return;
+            DamageNumber number = _numbers.Get();
+            if (number != null) number.PlayText(point, text, color, scaleMultiplier);
+        }
+
         // Runtime state on an asset survives play sessions in the editor, so it is cleared on
         // both edges rather than trusted to be empty.
         private void OnEnable()

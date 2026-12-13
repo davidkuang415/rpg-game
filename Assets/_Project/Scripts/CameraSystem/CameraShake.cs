@@ -32,6 +32,7 @@ namespace RPG.CameraSystem
         [SerializeField, Range(0f, 1f)] private float playerHitTrauma = 0.35f;
         [SerializeField, Range(0f, 1f)] private float playerCriticalHitTrauma = 0.55f;
         [SerializeField, Range(0f, 1f)] private float killTrauma = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float perfectDodgeTrauma = 0.22f;
 
         [Header("Feel")]
         [Tooltip("Largest offset, in world units, at full trauma.")]
@@ -50,6 +51,7 @@ namespace RPG.CameraSystem
         private Vector3 _appliedOffset;
         private float _appliedRoll;
         private Health _watchedHealth;
+        private RPG.Player.PerfectDodge _watchedDodge;
         private float _seed;
 
         private void Awake() => _seed = Random.value * 100f;
@@ -115,10 +117,19 @@ namespace RPG.CameraSystem
             if (health == null) return;
             _watchedHealth = health;
             _watchedHealth.DamageTaken += OnPlayerDamaged;
+
+            _watchedDodge = health.GetComponent<RPG.Player.PerfectDodge>();
+            if (_watchedDodge != null) _watchedDodge.Triggered += OnPerfectDodge;
         }
 
         private void Unwatch()
         {
+            if (_watchedDodge != null)
+            {
+                _watchedDodge.Triggered -= OnPerfectDodge;
+                _watchedDodge = null;
+            }
+
             if (_watchedHealth == null) return;
             _watchedHealth.DamageTaken -= OnPlayerDamaged;
             _watchedHealth = null;
@@ -131,5 +142,7 @@ namespace RPG.CameraSystem
         }
 
         private void OnEnemyDied(EnemyDeathInfo info) => AddTrauma(killTrauma);
+
+        private void OnPerfectDodge(DamageInfo info) => AddTrauma(perfectDodgeTrauma);
     }
 }

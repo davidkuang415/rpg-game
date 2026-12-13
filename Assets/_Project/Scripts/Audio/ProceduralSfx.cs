@@ -60,6 +60,12 @@ namespace RPG.Audio
         public static AudioClip LevelUp() => Arpeggio("sfx_levelup", 0.085f, 0.4f,
             523.25f, 659.25f, 783.99f, 1046.5f);
 
+        /// <summary>A perfect dodge: a bright rising shimmer over a soft whoosh.</summary>
+        public static AudioClip PerfectDodge() => Build("sfx_perfectdodge", 0.32f, (t, p) =>
+            Osc(Wave.Triangle, t, Sweep(880f, 1760f, p)) * Env(p, 0.01f, 0.7f) * 0.35f +
+            Osc(Wave.Sine, t, Sweep(1320f, 2640f, p)) * Env(p, 0.02f, 0.5f) * 0.2f +
+            Noise(t, 2000f + 4000f * p) * Env(p, 0.01f, 0.4f) * 0.2f);
+
         /// <summary>Two-note chime for a cleared room.</summary>
         public static AudioClip RoomClear() => Arpeggio("sfx_roomclear", 0.12f, 0.35f,
             659.25f, 987.77f);

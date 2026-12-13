@@ -58,6 +58,13 @@ namespace RPG.Player
             if (targeting == null) targeting = GetComponent<PlayerTargeting>();
             if (dash == null) dash = GetComponent<PlayerDash>();
 
+            // The signature move. Added here so existing player prefabs get it without a rebuild.
+            if (dash != null && GetComponent<PerfectDodge>() == null &&
+                GetComponent<RPG.Core.Combat.Health>() != null)
+            {
+                gameObject.AddComponent<PerfectDodge>();
+            }
+
             if (inputChannel == null)
             {
                 Debug.LogError($"{nameof(PlayerController)} on '{name}' has no Input Channel assigned. " +
